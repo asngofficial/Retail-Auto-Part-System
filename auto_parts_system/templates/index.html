@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Parts Store</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4">
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="text-center mb-0">Available Stores</h1>
+            <div>
+                {% if session.get('is_employee') %}
+                <a href="{{ url_for('add_store') }}" class="btn btn-primary me-2">Add New Store</a>
+                {% endif %}
+                <a href="{{ url_for('logout') }}" class="btn btn-danger">Logout</a>
+            </div>
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Address</th>
+                        <th>Phone Number</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if stores %}
+                        {% for store in stores %}
+                        <tr>
+                            <td>{{ store['Store_ID'] }}</td>
+                            <td>{{ store['Store_Name'] }}</td>
+                            <td>{{ store['Store_Address'] }}</td>
+                            <td>{{ store['Store_Number'] }}</td>
+                            <td>
+                                <a href="{{ url_for('update_store', store_id=store['Store_ID']) }}" class="btn btn-sm btn-warning">Edit</a>
+                                {% if session.get('is_employee') %}
+                                <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-bs-id="{{ store['Store_ID'] }}" data-bs-name="{{ store['Store_Name'] }}">Delete</button>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No stores found.</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+
+        <hr class="my-5">
+
+        <h2 class="text-center mb-4">Next Steps</h2>
+        <div class="list-group">
+            <a href="{{ url_for('inventory') }}" class="list-group-item list-group-item-action">View Inventory</a>
+            {% if session.get('is_employee') %}
+            <a href="{{ url_for('customers') }}" class="list-group-item list-group-item-action">View Customers</a>
+            <a href="{{ url_for('employees') }}" class="list-group-item list-group-item-action">View Employees</a>
+            {% endif %}
+            <a href="{{ url_for('customer_orders') }}" class="list-group-item list-group-item-action">View Customer Orders</a>
+            <a href="{{ url_for('store_orders') }}" class="list-group-item list-group-item-action">View Store Orders</a>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalLabel">Confirm Deletion</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to delete the store: <strong id="modalStoreName"></strong>?</p>
+                    <p class="text-danger"><strong>Warning:</strong> This action will also delete all associated employees, customer orders, and store orders. This action cannot be undone.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="deleteForm" method="POST" action="">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const deleteModal = document.getElementById('deleteModal');
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const storeId = button.getAttribute('data-bs-id');
+            const storeName = button.getAttribute('data-bs-name');
+
+            const modalStoreName = deleteModal.querySelector('#modalStoreName');
+            const deleteForm = deleteModal.querySelector('#deleteForm');
+
+            modalStoreName.textContent = storeName;
+            deleteForm.action = `/delete_store/${storeId}`;
+        });
+    </script>
+</body>
+</html>

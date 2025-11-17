@@ -1,0 +1,184 @@
+Phase II Report – Retail Auto Parts System
+Course: CSCE 4350.001 – Fundamentals of Database Systems (Fall 2025)
+Student: Samuel Afon
+Date: October 31, 2025
+
+1. Purpose of Phase II
+The purpose of Phase II is to transform the conceptual design from Phase I into a logical and physical database structure. This includes creating Entity-Relationship (ER) diagrams and schema diagrams to define entities, attributes, and relationships. The phase ensures that data is organized efficiently, relationships are properly enforced, and constraints are applied for accuracy and reliability.
+2. Revisions Since Phase I
+- Added unique primary keys for all entities.
+- Introduced distinction between Customer Orders and Store Orders.
+- Added foreign key constraints.
+- Continued as an individual project.
+3. Problems, Solutions, and Justifications
+ProblemSolutionJustificationUnaware of team membersContinued project soloEnsured progress without waiting for coordinationOverlap between order functionsCreated Customer_Order and Store_Order tablesSimplifies managementRepetition of store infoAdded Store_ID foreign keySupports normalizationMapping employee-store relationshipAdded Store_ID to EmployeeReflects 1-to-many relationship
+
+
+
+
+
+
+4. ER Diagram
+
+
+
+
+5. Schema Diagram
+Below are SQL snippets defining the logical database schema in MySQL:
+
+STORE Table:
+CREATE TABLE STORE (
+    Store_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Store_Name VARCHAR(50) NOT NULL,
+    Store_Address VARCHAR(100) NOT NULL,
+    Store_Number VARCHAR(20) NOT NULL
+);
+
+CUSTOMER Table:
+CREATE TABLE CUSTOMER (
+    Customer_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Customer_Name VARCHAR(50) NOT NULL,
+    Phone_Number VARCHAR(15) NOT NULL,
+    Email VARCHAR(50) UNIQUE NOT NULL,
+    Password VARCHAR(100) NOT NULL,
+    Credit_Card_Number VARCHAR(20) NOT NULL,
+    Zip_Code VARCHAR(10) NOT NULL,
+    Billing_Address VARCHAR(100) NOT NULL
+);
+
+PART Table:
+CREATE TABLE PART (
+    Part_Number INT PRIMARY KEY,
+    SKU_Number VARCHAR(30) UNIQUE NOT NULL,
+    Quantity INT NOT NULL CHECK (Quantity >= 0),
+    Price DECIMAL(10,2) NOT NULL CHECK (Price >= 0)
+);
+
+EMPLOYEE Table:
+CREATE TABLE EMPLOYEE (
+    Employee_ID INT PRIMARY KEY AUTO_INCREMENT,
+    Position VARCHAR(50) NOT NULL,
+    Name VARCHAR(50) NOT NULL,
+    Email VARCHAR(50) UNIQUE NOT NULL,
+    Password VARCHAR(100) NOT NULL,
+    Shift_Pattern_Code VARCHAR(20),
+    Phone_Number VARCHAR(15),
+    Address VARCHAR(100),
+    Social_Security VARCHAR(15) UNIQUE,
+    Salary DECIMAL(10,2) NOT NULL CHECK (Salary >= 0),
+    Hire_Date DATE NOT NULL,
+    Store_ID INT NOT NULL,
+    FOREIGN KEY (Store_ID) REFERENCES STORE(Store_ID)
+);
+
+CUSTOMER_ORDER Table:
+CREATE TABLE CUSTOMER_ORDER (
+    Order_Number INT PRIMARY KEY AUTO_INCREMENT,
+    Order_Date DATE NOT NULL,
+    Customer_ID INT NOT NULL,
+    Store_ID INT NOT NULL,
+    Part_Number INT NOT NULL,
+    Total_Quantity INT NOT NULL,
+    Subtotal DECIMAL(10,2) NOT NULL,
+    Taxes DECIMAL(10,2) NOT NULL,
+    Total_Price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (Customer_ID) REFERENCES CUSTOMER(Customer_ID),
+    FOREIGN KEY (Store_ID) REFERENCES STORE(Store_ID),
+    FOREIGN KEY (Part_Number) REFERENCES PART(Part_Number)
+);
+
+STORE_ORDER Table:
+CREATE TABLE STORE_ORDER (
+    Order_Number INT PRIMARY KEY AUTO_INCREMENT,
+    Order_Date DATE NOT NULL,
+    Store_ID INT NOT NULL,
+    Part_Number INT NOT NULL,
+    Ordered_Quantity INT NOT NULL,
+    Subtotal DECIMAL(10,2) NOT NULL,
+    Taxes DECIMAL(10,2) NOT NULL,
+    Total_Price DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (Store_ID) REFERENCES STORE(Store_ID),
+    FOREIGN KEY (Part_Number) REFERENCES PART(Part_Number)
+);
+6. Integrity Constraints
+Primary keys, foreign keys, NOT NULL, CHECK, and UNIQUE constraints are used to enforce data integrity.
+7. Normalization Justification
+All tables are normalized to Third Normal Form (3NF) to remove redundancy and ensure each attribute depends only on the primary key.
+8. Contribution
+Samuel Afon – Database design, ER modeling, schema creation, normalization, and documentation.
+9. References
+AutoZone. (https://www.autozone.com)
+O’Reilly Auto. (https://www.oreillyauto.com)
+MySQL Workbench Documentation. (https://dev.mysql.com/doc/workbench/en/)
+10. Appendix
+
+
+
+A DATABASE-DRIVEN RETAIL AUTO PARTS SYSTEM
+CSCE 4350-001: Fundamentals of Database Systems
+Samuel Afon
+October 3, 2025. 
+
+      
+
+Project Description 
+The retail auto part system creates a web interface for users such as customers to order parts, process payment, and manage accounts. The system also allows employees to manage inventory, manage deliveries, and manage employees.  
+Currently, the company operates using paper-driven records with limited digital support. This slows down inventory management, payment processing, and customer service. The proposed system will allow customers order online, and automate sales recording, it will also allow employee management. By computerizing these process, the company can easily expand to multiple stores, reduce errors, save time, and improve customer satisfaction. 
+Purpose
+The purpose of phase 1 is to analyze business requirements and propose a system design. This includes identifying functional and non-functional requirements, choosing technical tools, establishing a project plan. It will specify team members and responsibilities, highlight problems faced during decision making and justify the solutions used. The outcome of this phase is a clear proposal that will serve as the blueprint for subsequent design and implementation.  
+
+
+System Requirements
+Functional Requirements
+The functional requirement for this system defines how the system must operate in accordance with business needs. It will highlight what can be achieved on the web interface. 
+Customer Mode
+FR-01. Customers must be able to create an account with username/ password. 
+FR-02. Customers must be able to place orders and pay with a credit card. 
+FR-03. Customers must be able to search for products on inventory. 
+FR-04. Customers’ personal information such as name, address, phone number, email address, and credit card information must be kept in the system for billing and future purchases.
+FR-05. Customers must be able to view history of previous purchases and view online receipts. 
+Store Mode
+FR-01. Employees must be able to create an account with username/password.
+FR-02. Employees must be able to add, update, or delete parts from inventory. 
+FR-03. Manager account must be able to update payroll information, add/remove employee, and manage scheduling.
+FR-04. Order Management: System must allow manager to order new parts, reorder, stop orders, and process returns.
+FR-05. Database Management: System must be able to Update database with all personnel and parts information. 
+FR-06. Report Management: System must generate various reports on the parts and employee status. 
+FR-07. Delivery Management: System must store order date, delivery date, payment methods, cancellations, and returns. 
+
+Non-functional requirements
+The non-functional requirements define how the system performs its functions. It will highlight characteristics of the system and will provide insight on user experience and system performance.
+NFR-01. Performance: The system should handle up to 200 concurrent users. 
+NFR-02. Scalability: The system must support adding more stores in different locations.
+NFR-03. Security: All accounts must require authentication. 
+NFR-04. Reliability: The system must have 99% uptime. 
+NFR-05. Usability: The interface should be intuitive and support web use.
+NFR-06. Portability: The system should run on Windows and Linux servers.
+      
+Technical Decisions
+      Hardware
+      Personal laptop and server used for testing.
+      DBMS
+      MySQL is chosen for relation strength and scalability. 
+      Other software
+Flask for backend, HTML/CSS/JS for frontend, MySQL Workbench for database design, Figma for ER diagrams. 
+
+Project plan
+- Phase I (Oct 3): Proposal submission, requirements analysis, and system plan.
+- Phase II (Oct 31): ER and Schema diagrams.
+- Phase III (Nov 21): System implementation, testing, and demo. 
+
+Problems Encountered & Solutions 
+- Learning about different components needed to design an auto parts system.
+- Difficulty deciding on DBMS: I chose MySQL due to community support and scalability.
+- Limited project team (single developer): Broken tasks into smaller milestones and planned strict timeline. 
+
+Contributions 
+- Samuel Afon: Requirement documentation, Backend framework research, frontend tools research, and project planning. 
+
+References
+- AutoZone (https://www.autozone.com)
+- O’Reilly Auto (https://www.oreillyauto.com)
+- MySQL Workbench Docs
+
+
